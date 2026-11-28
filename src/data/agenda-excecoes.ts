@@ -84,7 +84,7 @@ export const excecoesProgramacao: ExcecaoProgramacao[] = [
     acao: "suspender",
     motivo:
       "Nesta sexta, 27/11, não haverá Culto de Libertação: às 19h começa o CONFADAT 2026",
-    href: "/eventos/confadat-2026",
+    href: "/ministerios/confadat",
   },
   {
     slug: "ensaio-jovens-rios-de-uncao",
