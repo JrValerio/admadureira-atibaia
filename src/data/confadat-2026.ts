@@ -8,7 +8,7 @@ const ARTES = "/ministerios/confadat/confadat-2026";
 
 export const CONFADAT_2026 = {
   slug: "confadat-2026",
-  path: "/eventos/confadat-2026",
+  path: "/ministerios/confadat",
   // Atalho para bio, stories e púlpito; o redirect fica em next.config.ts.
   atalho: "/confadat",
   titulo: "CONFADAT 2026",
@@ -54,6 +54,17 @@ export const CONFADAT_2026 = {
         albumUrl: "https://photos.app.goo.gl/yPo8ZYiatve5YW7P8",
         albumResumo: "107 fotos e 32 vídeos",
         videoUrl: "https://www.youtube.com/watch?v=wlUnqdjLdAI",
+        // Seleção do álbum, em WebP 900x1200, para a página não depender só do link.
+        fotos: [
+          { src: `${ARTES}/noite-1/foto-01.webp`, alt: "O púlpito da Igreja Sede decorado com flores rosa para a abertura." },
+          { src: `${ARTES}/noite-1/foto-02.webp`, alt: "A igreja cheia, com as irmãs vestidas de rosa." },
+          { src: `${ARTES}/noite-1/foto-03.webp`, alt: "Irmãs de pé louvando durante o culto." },
+          { src: `${ARTES}/noite-1/foto-04.webp`, alt: "Uma irmã ergue as mãos em adoração entre os bancos." },
+          { src: `${ARTES}/noite-1/foto-05.webp`, alt: "Pregação no púlpito florido." },
+          { src: `${ARTES}/noite-1/foto-06.webp`, alt: "Irmãs de rosa cantando nos bancos da igreja." },
+          { src: `${ARTES}/noite-1/foto-07.webp`, alt: "Três irmãs posam juntas com o crachá do congresso." },
+          { src: `${ARTES}/noite-1/foto-08.webp`, alt: "Duas irmãs de rosa sorriem abraçadas." },
+        ],
       },
     },
     {
@@ -228,6 +239,9 @@ export const CONFADAT_2026 = {
     // hero-desktop (3:1) com as três convidadas e a liderança: carrossel da
     // home e topo da página no desktop. 2048x682 levada a 2172x724.
     banner: "/banners/banner-confadat-2026.png",
+    // A mesma faixa em WebP 1800x600 (170 KB) para o topo da página, que serve
+    // as imagens sem o otimizador do Vercel.
+    bannerWebp: `${ARTES}/confadat-2026-banner.webp`,
     // hero-mobile (4:5), com as mesmas três convidadas e a liderança: topo da
     // página no celular e cards dos eventos de 27 e 28/11 na agenda.
     heroMobile: `${ARTES}/confadat-2026-hero-mobile.jpg`,

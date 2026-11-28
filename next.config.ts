@@ -53,7 +53,9 @@ const nextConfig: NextConfig = {
       { source: "/agenda", destination: "/programacao", permanent: false },
       // Atalho da campanha (bio, stories e púlpito). Temporário: depois do
       // congresso o destino pode mudar sem cache de 308 nos navegadores.
-      { source: "/confadat", destination: "/eventos/confadat-2026", permanent: false },
+      { source: "/confadat", destination: "/ministerios/confadat", permanent: false },
+      // A página do congresso passou a morar no ministério; links antigos seguem valendo.
+      { source: "/eventos/confadat-2026", destination: "/ministerios/confadat", permanent: true },
     ];
   },
 };
