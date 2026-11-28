@@ -78,7 +78,7 @@ Abra `http://localhost:3000`.
 | `npm run lint` | ESLint |
 | `npm run test:run` | Testes |
 | `npm run smoke -- <url>` | Smoke test das rotas principais |
-| `npm run optimize:artes -- <pasta>` | Comprime PNG e JPG sem mudar nome nem formato. O site serve as imagens sem o otimizador do Vercel: rode ao adicionar qualquer imagem |
+| `npm run optimize:artes -- <pasta>` | Comprime as artes PNG sem mudar nome nem formato |
 | `npm run audit:assets` | Audita os assets de `public/` |
 
 ## Variáveis de ambiente
