@@ -76,6 +76,21 @@ export const CONFADAT_2026 = {
       participantes: [
         { nome: "Missionária e cantora Adriane Medeiros", funcao: "Pregação e louvor" },
       ],
+      // Sem gravação no YouTube por enquanto: a página mostra só o álbum.
+      cobertura: {
+        albumUrl: "https://photos.app.goo.gl/CN85euCe1pba6PYHA",
+        albumResumo: "126 fotos e 21 vídeos",
+        fotos: [
+          { src: `${ARTES}/noite-2/foto-01.webp`, alt: "A igreja cheia de irmãs de rosa vista do fundo, no encerramento." },
+          { src: `${ARTES}/noite-2/foto-02.webp`, alt: "Adriane Medeiros ministra com as mãos erguidas no altar." },
+          { src: `${ARTES}/noite-2/foto-03.webp`, alt: "Duas irmãs cantam ao microfone durante o louvor." },
+          { src: `${ARTES}/noite-2/foto-04.webp`, alt: "Duas irmãs se abraçam junto ao púlpito." },
+          { src: `${ARTES}/noite-2/foto-05.webp`, alt: "Irmãs de rosa louvam com as mãos levantadas." },
+          { src: `${ARTES}/noite-2/foto-06.webp`, alt: "Irmãs sorriem e cantam de pé nos bancos." },
+          { src: `${ARTES}/noite-2/foto-07.webp`, alt: "Adriane Medeiros canta entre as irmãs, perto dos bancos." },
+          { src: `${ARTES}/noite-2/foto-08.webp`, alt: "Duas irmãs de rosa acompanham o louvor lado a lado." },
+        ],
+      },
     },
   ],
   // Programação do kit oficial de 23/10/2026 (LEIA-ME e manifesto), que
