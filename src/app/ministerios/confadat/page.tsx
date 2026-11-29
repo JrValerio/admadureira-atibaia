@@ -413,14 +413,16 @@ export default function Confadat2026Page() {
                     >
                       Ver o álbum ({noite.cobertura.albumResumo})
                     </a>
-                    <a
-                      href={noite.cobertura.videoUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ui-btn-ghost"
-                    >
-                      Rever o culto no YouTube
-                    </a>
+                    {"videoUrl" in noite.cobertura ? (
+                      <a
+                        href={noite.cobertura.videoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="ui-btn-ghost"
+                      >
+                        Rever o culto no YouTube
+                      </a>
+                    ) : null}
                   </div>
                 ) : null}
                 {eventEnded || ("cobertura" in noite && noite.cobertura) ? null : (

@@ -120,11 +120,15 @@ const ministerios: Ministerio[] = [
                 href: noite.cobertura.albumUrl,
                 descricao: `${noite.cobertura.albumResumo} de ${noite.data}.`,
               },
-              {
-                label: `${noite.noite} — transmissão no YouTube`,
-                href: noite.cobertura.videoUrl,
-                descricao: `Culto com ${noite.participantes.map((p) => p.nome).join(" e ")}.`,
-              },
+              ...("videoUrl" in noite.cobertura
+                ? [
+                    {
+                      label: `${noite.noite} — transmissão no YouTube`,
+                      href: noite.cobertura.videoUrl,
+                      descricao: `Culto com ${noite.participantes.map((p) => p.nome).join(" e ")}.`,
+                    },
+                  ]
+                : []),
             ]
           : [],
       ),
