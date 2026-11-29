@@ -76,10 +76,10 @@ export const CONFADAT_2026 = {
       participantes: [
         { nome: "Missionária e cantora Adriane Medeiros", funcao: "Pregação e louvor" },
       ],
-      // Sem gravação no YouTube por enquanto: a página mostra só o álbum.
       cobertura: {
         albumUrl: "https://photos.app.goo.gl/CN85euCe1pba6PYHA",
         albumResumo: "126 fotos e 21 vídeos",
+        videoUrl: "https://www.youtube.com/watch?v=a73W7SJ2iI8",
         fotos: [
           { src: `${ARTES}/noite-2/foto-01.webp`, alt: "A igreja cheia de irmãs de rosa vista do fundo, no encerramento." },
           { src: `${ARTES}/noite-2/foto-02.webp`, alt: "Adriane Medeiros ministra com as mãos erguidas no altar." },
