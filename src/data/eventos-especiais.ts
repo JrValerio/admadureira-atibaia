@@ -1,6 +1,7 @@
 import type { EventoTipo } from "@/data/agenda-visuais";
 import { CONFADAT_2026 as confadat } from "@/data/confadat-2026";
 import { CONGRESSO_RIOS_DE_UNCAO_2026 as congressoRiosDeUncao } from "@/data/congresso-rios-de-uncao-2026";
+import { SANTA_CEIA_12_12_2026 } from "@/data/santa-ceia-12-12-2026";
 import type {
   ConteudoRelacionadoLink,
   MesAgendaBase,
@@ -1092,13 +1093,37 @@ export function getEventosEspeciais2026(local: string): MesAgendaBase[] {
           convite: reuniaoMinisterioConvite,
         }),
         criarEvento(local, {
-          slug: "ultima-santa-ceia-e-reuniao-de-obreiros-12-12-2026",
+          slug: SANTA_CEIA_12_12_2026.slug,
           data: "12/12",
-          titulo: "Reunião de Obreiros / Última Santa Ceia do Ano",
+          titulo: "Última Santa Ceia de 2026",
           tipo: "santa-ceia",
           horario: "19h00",
-          descricao:
-            "Culto especial de encerramento do ano com Santa Ceia e reunião de obreiros.",
+          descricao: [
+            "No sábado, 12 de dezembro, às 19h, a igreja se reúne para a última Santa Ceia do Senhor de 2026. À mesa, relembramos a morte de Cristo, renovamos a comunhão do corpo e encerramos o ano com a esperança da sua volta.",
+            "A Palavra será ministrada pelo Pr. Ângelo Galvão, com os pastores presidentes Pr. Zacarias Bernardes Félix e Pra. Anna Alzira Félix. O culto terá transmissão ao vivo no YouTube.",
+          ].join("\n\n"),
+          convite:
+            "Venha com o coração preparado para examinar a si mesmo, agradecer e encerrar o ano aos pés do Senhor. Se você está chegando agora ou voltando para a Casa de Deus, venha também.",
+          baseBiblica: criarBaseBiblica("1 Coríntios 11:26"),
+          recursos: [
+            {
+              label: "Pr. Ângelo Galvão no Instagram",
+              href: SANTA_CEIA_12_12_2026.preletor.instagram,
+              descricao: "@prangelogalvaooficial",
+            },
+          ],
+          destaque: true,
+          imagem: SANTA_CEIA_12_12_2026.artes.feed,
+          banner: SANTA_CEIA_12_12_2026.artes.feed,
+          arteComplementar: {
+            imagem: SANTA_CEIA_12_12_2026.preletor.foto,
+            alt: "Pr. Ângelo Galvão pregando",
+            largura: 480,
+            altura: 480,
+            titulo: "Quem ministra a Palavra",
+            destaque: `${SANTA_CEIA_12_12_2026.preletor.nome}, ${SANTA_CEIA_12_12_2026.preletor.cargo}`,
+            texto: SANTA_CEIA_12_12_2026.preletor.bio,
+          },
         }),
         criarEvento(local, {
           slug: "batismo-13-12-2026",

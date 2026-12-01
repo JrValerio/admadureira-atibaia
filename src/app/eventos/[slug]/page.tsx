@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CONGRESSO_RIOS_DE_UNCAO_2026 as congressoRiosDeUncao } from "@/data/congresso-rios-de-uncao-2026";
+import { SANTA_CEIA_12_12_2026 as santaCeiaDezembro } from "@/data/santa-ceia-12-12-2026";
+import { servirSemOtimizador } from "@/lib/sem-otimizador";
 import type { ConteudoRelacionadoLink } from "@/data/agenda-types";
 import { getEventoBySlug, getEventosAgenda } from "@/lib/agenda-utils";
 import { buildEventJsonLd } from "@/lib/event-schema";
@@ -77,6 +79,7 @@ function getRecursosRelacionados(recursos: ConteudoRelacionadoLink[] = []) {
 // já trazem data, tema e nomes, e o crop padrão cortaria o texto.
 const ARTES_VERTICAIS_INTEIRAS = new Set<string>([
   congressoRiosDeUncao.imagem,
+  santaCeiaDezembro.artes.feed,
 ]);
 
 export default async function EventoPage({ params }: PageProps) {
@@ -169,6 +172,7 @@ export default async function EventoPage({ params }: PageProps) {
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 1200px"
+                unoptimized={servirSemOtimizador(eventImage)}
                 className={eventImageClassName}
               />
             </div>
@@ -262,6 +266,7 @@ export default async function EventoPage({ params }: PageProps) {
                         width={evento.arteComplementar.largura}
                         height={evento.arteComplementar.altura}
                         sizes="(max-width: 768px) 100vw, 384px"
+                        unoptimized={servirSemOtimizador(evento.arteComplementar.imagem)}
                         className="h-auto w-full"
                       />
                     </div>

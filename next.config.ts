@@ -56,6 +56,11 @@ const nextConfig: NextConfig = {
       { source: "/confadat", destination: "/ministerios/confadat", permanent: false },
       // A página do congresso passou a morar no ministério; links antigos seguem valendo.
       { source: "/eventos/confadat-2026", destination: "/ministerios/confadat", permanent: true },
+      {
+        source: "/eventos/ultima-santa-ceia-e-reuniao-de-obreiros-12-12-2026",
+        destination: "/eventos/santa-ceia-12-12-2026",
+        permanent: true,
+      },
     ];
   },
 };

@@ -9,7 +9,7 @@ import {
 } from "@/data/site";
 import type { ConteudoRelacionadoLink, CampanhaData } from "@/data/agenda-types";
 import { getCultoBySlug, getCultosSlugs } from "@/lib/agenda-utils";
-import { isArteSemanal } from "@/lib/arte-semanal";
+import { servirSemOtimizador } from "@/lib/sem-otimizador";
 import { getBannerSemanal } from "@/lib/banner-semanal";
 import { buildBibleReferenceHref } from "@/lib/bible-reference";
 import { formatEbdDate, getLicaoDaSemana } from "@/lib/ebd-utils";
@@ -202,7 +202,7 @@ export default async function CultoPage({ params }: Props) {
                 fill
                 priority
                 sizes="100vw"
-                unoptimized={isArteSemanal(culto.banner)}
+                unoptimized={servirSemOtimizador(culto.banner)}
                 className="object-cover object-center opacity-70"
               />
               <div className="absolute inset-0 bg-linear-to-b from-black/60 via-black/40 to-black/80" />
