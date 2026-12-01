@@ -1,4 +1,5 @@
 import Image from "next/image";
+import type { ReactNode } from "react";
 
 type HeroPageProps = {
   label: string;
@@ -11,6 +12,8 @@ type HeroPageProps = {
   imageClassName?: string;
   objectPosition?: string;
   priority?: boolean;
+  /** Conteúdo ao lado do texto (só na variante "full"), ex.: o vídeo de avisos. */
+  aside?: ReactNode;
 };
 
 export default function HeroPage({
@@ -24,6 +27,7 @@ export default function HeroPage({
   imageClassName = "",
   objectPosition,
   priority = true,
+  aside,
 }: HeroPageProps) {
   const isFull = variant === "full";
   // Altura mínima, não fixa: descrições longas (resumo da lição) não são cortadas.
@@ -70,7 +74,11 @@ export default function HeroPage({
       />
 
       {isFull ? (
-        <div className="relative z-10 ui-page-container py-8 sm:py-10 md:py-12 lg:py-16">
+        <div
+          className={`relative z-10 ui-page-container py-8 sm:py-10 md:py-12 lg:py-16 ${
+            aside ? "grid items-center gap-8 lg:grid-cols-2 lg:gap-12" : ""
+          }`.trim()}
+        >
           <div className="max-w-2xl lg:max-w-3xl">
             <p className="mb-3 text-xs font-semibold tracking-[0.24em] text-text-accent-on-dark uppercase sm:text-sm">
               {label}
@@ -82,6 +90,7 @@ export default function HeroPage({
               {description}
             </p>
           </div>
+          {aside}
         </div>
       ) : (
         <div className="relative z-10 max-w-3xl px-5 py-6 sm:px-7 sm:py-8 md:px-8 md:py-10 lg:px-12 lg:py-14">
