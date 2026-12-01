@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { type ReactNode, type ReactEventHandler } from "react";
 import { mediaPresets, type MediaVariant } from "@/lib/media-presets";
+import { isArteSemanal } from "@/lib/arte-semanal";
 
 type CardMediaProps = {
   src?: string;
@@ -31,6 +32,9 @@ export default function CardMedia({
 }: CardMediaProps) {
   const preset = mediaPresets[variant];
   const resolvedSrc = src || preset.fallback;
+  // shortcut: a cota do otimizador do Vercel (Hobby) acabou e arte nova volta 402;
+  // as artes semanais já chegam comprimidas (optimize:artes). Volte a otimizar se o plano mudar.
+  const unoptimized = isArteSemanal(resolvedSrc);
 
   const wrapperClassName = [preset.aspect, preset.containerClass, "relative", className]
     .filter(Boolean)
@@ -56,6 +60,7 @@ export default function CardMedia({
           aria-hidden="true"
           fill
           sizes={sizes}
+          unoptimized={unoptimized}
           className="scale-110 object-cover object-center opacity-70 blur-2xl"
         />
       ) : null}
@@ -65,6 +70,7 @@ export default function CardMedia({
         fill
         priority={priority}
         sizes={sizes}
+        unoptimized={unoptimized}
         className={resolvedImageClassName}
         onError={onError}
       />
