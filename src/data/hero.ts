@@ -3,6 +3,7 @@ import { CHA_DE_MULHERES_17_10_2026 as chaDeMulheres } from "@/data/cha-de-mulhe
 import { CONFADAT_2026 as confadat } from "@/data/confadat-2026";
 import { CONGRESSO_RIOS_DE_UNCAO_2026 as congressoRiosDeUncao } from "@/data/congresso-rios-de-uncao-2026";
 import { CULTO_ACOES_DE_GRACAS_05_09_2026 as cultoAcoesDeGracas } from "@/data/culto-acoes-de-gracas-05-09-2026";
+import { SANTA_CEIA_12_12_2026 as santaCeiaDezembro } from "@/data/santa-ceia-12-12-2026";
 import { VIGILIA_29_08_2026 as vigilia } from "@/data/vigilia-29-08-2026";
 import { SEDE_PROGRAMACAO_HORARIOS } from "@/data/site";
 import { getProximoEventoPorTipo } from "@/lib/agenda-utils";
@@ -48,6 +49,8 @@ export interface HeroEvento {
   archivedAfter?: string;
   /** Instante exato, com fuso, a partir do qual o slide é removido. */
   archivedAt?: string;
+  /** Instante, com fuso, até o qual o slide fica fora da rotação (volta depois). */
+  hiddenUntil?: string;
   recurrence?: "first-monday-previous-week" | "third-saturday-week";
   hiddenWhen?: "first-monday-week";
 }
@@ -106,6 +109,10 @@ function isRecurringEventActive(slide: HeroEvento, today: Date): boolean {
 }
 
 function isHiddenByCalendar(slide: HeroEvento, today: Date): boolean {
+  if (slide.hiddenUntil && today.getTime() < Date.parse(slide.hiddenUntil)) {
+    return true;
+  }
+
   if (slide.hiddenWhen === "first-monday-week" && isFirstMondayWeek(today)) {
     return true;
   }
@@ -171,6 +178,25 @@ export function getHeroEventos(): HeroEvento[] {
   const today = new Date();
   const slides: HeroEvento[] = [
     // Primeiro da rotação até o evento: os slides "high" mantêm a ordem desta lista.
+    {
+      titulo: santaCeiaDezembro.titulo,
+      subtitulo:
+        "Sábado, 12 de dezembro, às 19h, na Igreja Sede. Pregador: Pr. Ângelo Galvão. Com transmissão ao vivo.",
+      alt: "Arte da última Santa Ceia de 2026 — sábado, 12 de dezembro, às 19h, com o Pr. Ângelo Galvão",
+      imagem: santaCeiaDezembro.artes.hero,
+      href: santaCeiaDezembro.path,
+      ariaLabel: "Abrir página da última Santa Ceia de 2026",
+      countdown: {
+        targetIso: santaCeiaDezembro.inicioIso,
+        endIso: santaCeiaDezembro.fimIso,
+        eventName: santaCeiaDezembro.titulo,
+      },
+      priority: "high",
+      type: "event",
+      eventDate: "2026-12-12",
+      hiddenUntil: "2026-12-01T00:00:00-03:00",
+      archivedAt: santaCeiaDezembro.fimIso,
+    },
     {
       titulo: chaDeMulheres.titulo,
       subtitulo: `${chaDeMulheres.diaSemana}, 17 de outubro, às ${chaDeMulheres.horario}, na ${chaDeMulheres.local}. Ministração da Missionária Franciane Roberta e palestra da Dra. Jaqueline.`,
@@ -428,6 +454,8 @@ export function getHeroEventos(): HeroEvento[] {
       href: hrefSantaCeia,
       ariaLabel: "Abrir página da Santa Ceia",
       type: "event",
+      // Sai da rotação enquanto o slide da Ceia de 12/12 estiver no ar.
+      hiddenUntil: santaCeiaDezembro.fimIso,
       // eventDate definido pelo operador quando a data for confirmada:
       // eventDate: "YYYY-MM-DD",
     },

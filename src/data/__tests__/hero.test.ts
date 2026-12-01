@@ -16,6 +16,17 @@ describe("getHeroEventos", () => {
     vi.useRealTimers();
   });
 
+  it("abre com a Ceia de 12/12 e suspende a Ceia genérica até o culto acabar", () => {
+    const antes = getTitlesAt("2026-12-05T15:00:00.000Z");
+    expect(antes[0]).toBe("Última Santa Ceia de 2026");
+    expect(antes).not.toContain("Culto de Santa Ceia");
+
+    // 12/12 às 21h30 em SP = 13/12 00h30 UTC
+    const depois = getTitlesAt("2026-12-13T01:00:00.000Z");
+    expect(depois).not.toContain("Última Santa Ceia de 2026");
+    expect(depois).toContain("Culto de Santa Ceia");
+  });
+
   it("exibe Reunião de Ministério na semana anterior à primeira segunda do mês", () => {
     const titles = getTitlesAt("2026-05-27T15:00:00.000Z");
 

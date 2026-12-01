@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import type { HeroEvento } from "@/data/hero";
+import { servirSemOtimizador } from "@/lib/sem-otimizador";
 
 type LegacyMediaQueryList = MediaQueryList & {
   addListener?: (listener: (event: MediaQueryListEvent) => void) => void;
@@ -423,6 +424,7 @@ export default function HeroEventos({ eventos }: HeroEventosProps) {
                         loading="lazy"
                         sizes="100vw"
                         quality={78}
+                        unoptimized={servirSemOtimizador(evento.imagem)}
                         className={`${evento.imageClassName ?? "object-cover object-center"} transition-transform duration-700 ease-out group-hover:scale-[1.01] motion-reduce:transform-none motion-reduce:transition-none`}
                       />
                       <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(5,5,5,0.12),rgba(5,5,5,0.3))] md:block" />
