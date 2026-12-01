@@ -1,6 +1,7 @@
 import { jsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import HeroPage from "@/components/HeroPage";
+import { getAvisosDaSemana } from "@/data/avisos-semana";
 import { igrejaHeroMedia } from "@/data/igreja-media";
 import Programacao from "@/sections/Programacao";
 import {
@@ -20,6 +21,7 @@ export const metadata = buildPageMetadata({
 
 export default function ProgramacaoPage() {
   const canonicalUrl = resolveSiteUrl("/programacao");
+  const avisos = getAvisosDaSemana();
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -76,6 +78,25 @@ export default function ProgramacaoPage() {
           description="Veja os cultos, reuniões e atividades fixas da AD Madureira Atibaia ao longo da semana."
           image={igrejaHeroMedia.programacao}
           imageAlt="Culto da AD Madureira Atibaia"
+          aside={
+            avisos ? (
+              <figure className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
+                <video
+                  controls
+                  playsInline
+                  preload="none"
+                  poster={avisos.poster}
+                  className="aspect-video w-full"
+                  aria-label={avisos.titulo}
+                >
+                  <source src={avisos.src} type="video/mp4" />
+                </video>
+                <figcaption className="px-4 py-3 text-sm text-white/80">
+                  {avisos.titulo}
+                </figcaption>
+              </figure>
+            ) : null
+          }
         />
         <section className="border-b border-black/5 bg-white/90">
           <div className="ui-page-container py-5 md:py-6">
