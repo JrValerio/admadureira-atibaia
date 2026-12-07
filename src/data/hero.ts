@@ -279,8 +279,8 @@ export function getHeroEventos(): HeroEvento[] {
     {
       titulo: "Culto de Ensino",
       subtitulo: `Toda terça-feira às ${SEDE_PROGRAMACAO_HORARIOS.cultoEnsino}.`,
-      alt: "Banner do Culto de Ensino da AD Madureira Atibaia",
-      imagem: "/banners/banner-culto-de-ensino.png",
+      alt: "Banner do Culto de Ensino com o Pr. Zacarias B. Félix — todas as terças-feiras às 19h30",
+      imagem: "/banners/cultos/culto-de-ensino.webp",
       href: "/programacao/culto-de-ensino",
       ariaLabel: "Abrir página do Culto de Ensino",
       type: "weekly",
@@ -298,13 +298,16 @@ export function getHeroEventos(): HeroEvento[] {
     },
     {
       titulo: "Batismo",
-      alt: "Banner do Batismo da AD Madureira Atibaia",
-      imagem: "/banners/banner-batismo.png",
-      href: "/eventos/batismo-28-06-2026",
-      ariaLabel: "Abrir página do Batismo",
+      subtitulo: "Domingo, 13 de dezembro, às 9h, na Igreja Sede. Com transmissão ao vivo.",
+      alt: "Banner do Batismo — domingo, 13 de dezembro, às 9h",
+      imagem: "/programacao/eventos/batismo-13-12-2026/hero.webp",
+      href: "/eventos/batismo-13-12-2026",
+      ariaLabel: "Abrir página do Batismo de 13 de dezembro",
       type: "event",
-      eventDate: "2026-06-28",
-      archivedAfter: "2026-06-28",
+      // Em destaque a semana toda; sai da home depois do domingo.
+      eventDate: "2026-12-07",
+      eventEndDate: "2026-12-13",
+      archivedAfter: "2026-12-13",
     },
     {
       titulo: "Congresso da Mocidade — Rios de Unção",
@@ -342,12 +345,32 @@ export function getHeroEventos(): HeroEvento[] {
     {
       titulo: "Círculo de Oração",
       subtitulo: `Toda quarta-feira às ${SEDE_PROGRAMACAO_HORARIOS.circuloOracao}.`,
-      alt: "Banner do Círculo de Oração da AD Madureira Atibaia",
-      imagem: "/banners/banner-circulo-de-oracao.png",
+      alt: "Banner do Círculo de Oração com a Diaconisa Jovelina Silva e a Pra. Anna Alzira — todas as quartas-feiras às 15h",
+      imagem: "/banners/cultos/circulo-de-oracao.webp",
       href: "/programacao/circulo-de-oracao",
       ariaLabel: "Abrir página do Círculo de Oração",
       type: "weekly",
       dayOfWeek: 3, // quarta-feira
+    },
+    {
+      titulo: "Culto da Vitória",
+      subtitulo: `Toda quinta-feira às ${SEDE_PROGRAMACAO_HORARIOS.quintaVitoria}.`,
+      alt: "Banner do Culto da Vitória com o Pr. Zacarias B. Félix — todas as quintas-feiras às 19h30",
+      imagem: "/banners/cultos/culto-da-vitoria.webp",
+      href: "/programacao/quinta-da-vitoria",
+      ariaLabel: "Abrir página do Culto da Vitória",
+      type: "weekly",
+      dayOfWeek: 4, // quinta-feira
+    },
+    {
+      titulo: "Culto da Família",
+      subtitulo: `Todo domingo às ${SEDE_PROGRAMACAO_HORARIOS.cultoFamiliaDomingo}.`,
+      alt: "Banner do Culto da Família com o Pr. Zacarias B. Félix e a Pra. Anna Alzira Félix — todos os domingos às 18h30",
+      imagem: "/banners/cultos/culto-da-familia.webp",
+      href: "/programacao/culto-da-familia",
+      ariaLabel: "Abrir página do Culto da Família",
+      type: "weekly",
+      dayOfWeek: 0, // domingo
     },
     {
       titulo: "Campanha Mulheres em Ação",
@@ -449,8 +472,8 @@ export function getHeroEventos(): HeroEvento[] {
       titulo: "Culto de Santa Ceia",
       subtitulo:
         "Todo segundo sábado do mês, às 19h.",
-      alt: "Banner do Culto de Santa Ceia da AD Madureira Atibaia",
-      imagem: "/banners/banner-culto-de-santa-ceia.png",
+      alt: "Banner da Santa Ceia do Senhor com os pastores presidentes Pr. Zacarias B. Félix e Pra. Anna Alzira Félix — todo 2º sábado do mês às 19h",
+      imagem: "/banners/cultos/santa-ceia.webp",
       href: hrefSantaCeia,
       ariaLabel: "Abrir página da Santa Ceia",
       type: "event",
