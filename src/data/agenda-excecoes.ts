@@ -73,6 +73,16 @@ export const excecoesProgramacao: ExcecaoProgramacao[] = [
       "Nesta terça, 24/11: série especial Estudando o livro de Tiago. Preletor: Pb. Rafael Garcia",
   },
   {
+    slug: "culto-de-ensino",
+    data: "2026-12-08",
+    acao: "alterar",
+    titulo:
+      "Culto de Ensino — Série especial: Estudando o livro de Tiago (cap. 5)",
+    motivo:
+      "Nesta terça, 08/12: série especial Estudando o livro de Tiago, capítulo 5 (versículos 13 a 20), com o tema Ajuda espiritual aos doentes de corpo e alma. Preletor: Pr. Everton",
+    href: buildBibleReferenceHref("Tiago 5") ?? "/espiritualidade/biblia",
+  },
+  {
     slug: "quinta-da-vitoria",
     data: "2026-11-26",
     acao: "suspender",
