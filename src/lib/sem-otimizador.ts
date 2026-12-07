@@ -3,6 +3,7 @@
 const PASTAS_SEM_OTIMIZADOR = [
   "/programacao/semanas/",
   "/programacao/eventos/santa-ceia-12-12-2026/",
+  "/banners/cultos/",
 ];
 
 export function servirSemOtimizador(src: string): boolean {
