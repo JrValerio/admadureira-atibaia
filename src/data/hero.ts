@@ -298,13 +298,16 @@ export function getHeroEventos(): HeroEvento[] {
     },
     {
       titulo: "Batismo",
-      alt: "Banner do Batismo da AD Madureira Atibaia",
-      imagem: "/banners/banner-batismo.png",
-      href: "/eventos/batismo-28-06-2026",
-      ariaLabel: "Abrir página do Batismo",
+      subtitulo: "Domingo, 13 de dezembro, às 9h, na Igreja Sede. Com transmissão ao vivo.",
+      alt: "Banner do Batismo — domingo, 13 de dezembro, às 9h",
+      imagem: "/programacao/eventos/batismo-13-12-2026/hero.webp",
+      href: "/eventos/batismo-13-12-2026",
+      ariaLabel: "Abrir página do Batismo de 13 de dezembro",
       type: "event",
-      eventDate: "2026-06-28",
-      archivedAfter: "2026-06-28",
+      // Em destaque a semana toda; sai da home depois do domingo.
+      eventDate: "2026-12-07",
+      eventEndDate: "2026-12-13",
+      archivedAfter: "2026-12-13",
     },
     {
       titulo: "Congresso da Mocidade — Rios de Unção",

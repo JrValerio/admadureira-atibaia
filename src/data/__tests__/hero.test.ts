@@ -27,6 +27,12 @@ describe("getHeroEventos", () => {
     expect(depois).toContain("Culto de Santa Ceia");
   });
 
+  it("mostra o Batismo de 13/12 durante a semana e tira depois do domingo", () => {
+    expect(getTitlesAt("2026-12-08T15:00:00.000Z")).toContain("Batismo");
+    expect(getTitlesAt("2026-12-13T15:00:00.000Z")).toContain("Batismo");
+    expect(getTitlesAt("2026-12-14T15:00:00.000Z")).not.toContain("Batismo");
+  });
+
   it("exibe Reunião de Ministério na semana anterior à primeira segunda do mês", () => {
     const titles = getTitlesAt("2026-05-27T15:00:00.000Z");
 
