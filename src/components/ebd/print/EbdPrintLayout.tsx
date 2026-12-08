@@ -104,6 +104,26 @@ export function EbdPrintDocumentLayout({
         overflow-wrap: anywhere;
       }
 
+      .ebd-print-flow > section {
+        margin-block-end: 2.6mm;
+      }
+
+      .ebd-print-flow > section:has(> div:empty) {
+        display: none;
+      }
+
+      .ebd-print-flow > section > div > :not(:last-child) {
+        margin-block-end: 2.5px;
+      }
+
+      .ebd-print-flow li:not(:last-child) {
+        margin-block-end: 0.5px;
+      }
+
+      .ebd-print-footer {
+        margin-block-start: 4mm;
+      }
+
       .ebd-print-flow h3 {
         font-size: 12.5pt;
         line-height: 1.2;
@@ -111,7 +131,7 @@ export function EbdPrintDocumentLayout({
 
       .ebd-print-flow p, .ebd-print-flow li {
         font-size: 10.5pt;
-        line-height: 1.34;
+        line-height: 1.31;
         orphans: 2;
         widows: 2;
       }
