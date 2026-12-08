@@ -14,18 +14,25 @@ import { corposAdultos4T } from "./adultos";
 import { corposJovens4T } from "./jovens";
 import type { CorpoEditorial4T } from "./editorial";
 
-// Abrir cada edição independentemente, após o gate humano da primeira lição.
+// Ambas as turmas concluíram a revisão editorial do 4T/2026.
 export const statusTrimestres4T: Record<"adultos" | "jovens", StatusEditorialEBD> = {
-  adultos: "partial",
-  jovens: "partial",
+  adultos: "published",
+  jovens: "published",
 };
 
-// Alterar individualmente após a revisão humana. A janela semanal continua
-// sendo aplicada por isLicaoPubliclyAvailable; não há antecipação de datas.
+// Lições 4 a 13: revisão de Adultos e Jovens concluída em 08/12/2026.
+// A regra semanal continua valendo para as demais edições.
 export const statusLicoes4T: Record<"adultos" | "jovens", Record<number, StatusLicaoEBD>> = {
-  adultos: { 1: "published", 2: "published", 3: "published", 4: "draft", 5: "draft", 6: "draft", 7: "draft", 8: "draft", 9: "draft", 10: "draft", 11: "draft", 12: "draft", 13: "draft" },
-  jovens: { 1: "published", 2: "published", 3: "published", 4: "draft", 5: "draft", 6: "draft", 7: "draft", 8: "draft", 9: "draft", 10: "draft", 11: "draft", 12: "draft", 13: "draft" },
+  adultos: { 1: "published", 2: "published", 3: "published", 4: "published", 5: "published", 6: "published", 7: "published", 8: "published", 9: "published", 10: "published", 11: "published", 12: "published", 13: "published" },
+  jovens: { 1: "published", 2: "published", 3: "published", 4: "published", 5: "published", 6: "published", 7: "published", 8: "published", 9: "published", 10: "published", 11: "published", 12: "published", 13: "published" },
 };
+
+// Exceção autorizada apenas para encerrar este trimestre: abrir L12 e L13
+// junto da L11. O campo é a data-base da janela de sexta anterior (04/12),
+// não a data da aula. Assim, 20/12 e 27/12 permanecem no calendário da EBD.
+const baseDaAberturaAntecipada = "2026-12-13";
+const anteciparUltimasLicoes = (numero: number) =>
+  numero === 12 || numero === 13 ? { dataLiberacaoPublica: baseDaAberturaAntecipada } : {};
 
 const normalizar = normalizeBibleReferenceNotation;
 
@@ -111,6 +118,7 @@ const licoesAdultos: LicaoEBDAdultos[] = cabecalhos.adultos.licoes.map((seed) =>
     numero: seed.numero,
     titulo: seed.titulo,
     data: seed.data,
+    ...anteciparUltimasLicoes(seed.numero),
     dataEspecial: seed.dataEspecial,
     statusEditorial: statusLicoes4T.adultos[seed.numero],
     imagem: getEbdLessonImagePath("adultos", "2026-4t", seed.numero, "jpg"),
@@ -174,6 +182,7 @@ const licoesJovens: LicaoEBDJovens[] = cabecalhos.jovens.licoes.map((seed) => {
     numero: seed.numero,
     titulo: seed.titulo,
     data: seed.data,
+    ...anteciparUltimasLicoes(seed.numero),
     dataEspecial: seed.dataEspecial,
     statusEditorial: statusLicoes4T.jovens[seed.numero],
     imagem: getEbdLessonImagePath("jovens", "2026-4t", seed.numero, "jpg"),
@@ -236,10 +245,10 @@ function criarTrimestre(classe: "adultos" | "jovens", licoes: TrimestreEBD["lico
       { titulo: "Revista do professor — CPAD, 4T/2026", conteudo: `Fonte dos títulos, datas, textos-chave e leituras. Comentarista: ${edicao.comentarista}.` },
       {
         titulo: "Livro de apoio",
-        conteudo: `${classe === "adultos" ? "O Deus da Aliança, de Osiel Gomes" : "Regozijai-vos no Senhor, de Reynaldo Odilo"}. Citado por capítulo no aprofundamento das lições, a partir da L2, com citações diretas curtas; o restante é paráfrase.`,
+        conteudo: `${classe === "adultos" ? "O Deus da Aliança, de Osiel Gomes" : "Regozijai-vos no Senhor, de Reynaldo Odilo"}. Quando usado no aprofundamento, é indicado por capítulo na própria lição.`,
       },
       { titulo: "Texto bíblico", conteudo: "Citações na Almeida Revista e Corrigida (ARC), a mesma tradução da revista. O leitor bíblico do site exibe a Almeida (JFA), que pode diferir na redação." },
-      { titulo: "Subsídio de estudo", conteudo: "Objetivos, planejamento, desenvolvimento, aplicações e perguntas de revisão redigidos para o site a partir dos temas da revista. A partir da L2, o aprofundamento (contexto, sinopses, aprofundamento doutrinário e referências cruzadas) também se apoia no livro de apoio. Não constituem transcrição integral das publicações." },
+      { titulo: "Subsídio de estudo", conteudo: "Objetivos, planejamento, desenvolvimento, aplicações e perguntas de revisão redigidos para o site a partir dos temas da revista. Quando indicado na lição, o aprofundamento também se apoia no livro de apoio. Não constituem transcrição integral das publicações." },
     ],
     orientacaoUso: "Utilize a revista e a Bíblia na leitura dos textos. O subsídio organiza a preparação e a conversa em classe, sem substituir o estudo das fontes.",
     licoes,

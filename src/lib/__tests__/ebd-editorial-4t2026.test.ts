@@ -11,9 +11,9 @@ import { getLessonStructure } from "../ebd-lesson-structure";
 import type { LicaoEBD, TrimestreEBD } from "@/data/ebd/types";
 import { extractBibleReferences, normalizeBibleReferenceNotation } from "../bible-reference";
 
-// Lições que passaram pelo gate humano contra a revista. Cada PR semanal de
-// publicação acrescenta o número aqui junto com a troca de status.
-const aprovadas: Record<"adultos" | "jovens", number[]> = { adultos: [1, 2, 3], jovens: [1, 2, 3] };
+// Lista independente da configuração de status: ambas as turmas foram liberadas
+// após a revisão editorial solicitada para encerrar o trimestre.
+const aprovadas = Array.from({ length: 13 }, (_, i) => i + 1);
 
 describe("curadoria de Adultos e Jovens — 4T2026", () => {
   for (const classe of ["adultos", "jovens"] as const) {
@@ -21,11 +21,11 @@ describe("curadoria de Adultos e Jovens — 4T2026", () => {
     const corpos = classe === "adultos" ? corposAdultos4T : corposJovens4T;
 
     it(`${classe}: possui treze lições completas e únicas, publicadas só após o gate`, () => {
-      expect(trimestre.statusEditorial).toBe("partial");
+      expect(trimestre.statusEditorial).toBe("published");
       expect(trimestre.titulo).toBe(cabecalhos[classe].titulo);
       expect(trimestre.comentarista).toBe(cabecalhos[classe].comentarista);
       expect(trimestre.versiculoBase).toBe(classe === "adultos" ? "Deuteronômio 7.9" : "Filipenses 4.4");
-      // Fonte declarada acompanha o que o texto usa: o livro de apoio entra com o aprofundamento da L2.
+      // Fontes declaradas mantêm a atribuição ao autor de cada livro.
       expect(trimestre.fontesEditoriais?.map((fonte) => fonte.titulo)).toEqual(["Revista do professor — CPAD, 4T/2026", "Livro de apoio", "Texto bíblico", "Subsídio de estudo"]);
       expect(trimestre.fontesEditoriais?.[1].conteudo).toContain(classe === "adultos" ? "Osiel Gomes" : "Reynaldo Odilo");
       expect(trimestre.licoes).toHaveLength(13);
@@ -33,8 +33,8 @@ describe("curadoria de Adultos e Jovens — 4T2026", () => {
       expect(corpos.map((corpo) => corpo.numero)).toEqual(Array.from({ length: 13 }, (_, i) => i + 1));
       for (const licao of trimestre.licoes) {
         expect(getDiagnosticoProntidaoEditorialLicao(trimestre, licao).pendencias, licao.id).toEqual([]);
-        expect(licao.statusEditorial, licao.id).toBe(aprovadas[classe].includes(licao.numero) ? "published" : "draft");
-        expect(licao.dataLiberacaoPublica).toBeUndefined();
+        expect(licao.statusEditorial, licao.id).toBe(aprovadas.includes(licao.numero) ? "published" : "draft");
+        expect(licao.dataLiberacaoPublica).toBe(licao.numero === 12 || licao.numero === 13 ? "2026-12-13" : undefined);
         expect(licao.objetivos).toHaveLength(3);
         expect(licao.topicos).toHaveLength(3);
         const corpo = corpos.find((item) => item.numero === licao.numero)!;
@@ -62,7 +62,7 @@ describe("curadoria de Adultos e Jovens — 4T2026", () => {
     it(`${classe}: não publica rascunhos e preserva a janela semanal após aprovação`, () => {
       for (const licao of trimestre.licoes) {
         expect(isLicaoPubliclyAvailable(trimestre, licao, new Date("2027-01-01T12:00:00-03:00")), licao.id).toBe(
-          aprovadas[classe].includes(licao.numero),
+          aprovadas.includes(licao.numero),
         );
         const aprovado = { ...licao, statusEditorial: "published" as const };
         const rascunho = { ...licao, statusEditorial: "draft" as const };
@@ -84,7 +84,7 @@ describe("curadoria de Adultos e Jovens — 4T2026", () => {
       expect(isLicaoPubliclyAvailable(trimestre, trimestre.licoes[2], new Date("2026-10-08T12:00:00-03:00"))).toBe(false);
       expect(isLicaoPubliclyAvailable(trimestre, trimestre.licoes[2], new Date("2026-10-09T12:00:00-03:00"))).toBe(true);
       expect(getLicaoReleaseWindowKey(trimestre.licoes[0])).toBe("2026-09-25");
-      expect(getLicaoReleaseWindowKey(trimestre.licoes[12])).toBe("2026-12-18");
+      expect(getLicaoReleaseWindowKey(trimestre.licoes[12])).toBe("2026-12-04");
     });
 
     it(`${classe}: aponta para capas e imagens existentes da edição correta`, () => {
