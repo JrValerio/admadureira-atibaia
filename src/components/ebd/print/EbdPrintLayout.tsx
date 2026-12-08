@@ -13,13 +13,11 @@ type EbdPrintDocumentLayoutProps = {
   children: ReactNode;
 };
 
-type EbdPrintPageProps = {
+type EbdPrintSheetProps = {
   modeLabel: string;
   classeInfo: ClasseEBDInfo;
   trimestreLabel: string;
   licao: LicaoEBD;
-  pageNumber: number;
-  pageCount: number;
   children: ReactNode;
 };
 
@@ -30,15 +28,30 @@ export function EbdPrintDocumentLayout({
   alternateLabel,
   children,
 }: EbdPrintDocumentLayoutProps) {
+  const printFooter = [
+    EBD_PRINT_BRANDING.officialName,
+    EBD_PRINT_BRANDING.addressLine,
+    EBD_PRINT_BRANDING.phone,
+  ]
+    .map((line) => JSON.stringify(line).slice(1, -1))
+    .join("\\A ");
   const printStyles = `
     @page {
-      size: A4;
-      margin: 10mm 9mm 11mm;
-    }
+      size: A4 portrait;
+      margin: 12mm 12mm 14mm;
 
-    html,
-    body {
-      background: #ffffff;
+      @bottom-left {
+        content: "${printFooter}";
+        white-space: pre;
+        color: #4b4b4b;
+        font: 7pt / 1.14 system-ui, sans-serif;
+      }
+
+      @bottom-right {
+        content: "Página " counter(page) " de " counter(pages);
+        color: #4b4b4b;
+        font: 8.5pt system-ui, sans-serif;
+      }
     }
 
     body.ebd-print-mode,
@@ -55,80 +68,95 @@ export function EbdPrintDocumentLayout({
       display: none !important;
     }
 
-    .ebd-print-flow section {
-      break-inside: auto;
-      page-break-inside: auto;
-    }
-
-    .ebd-print-flow h2,
-    .ebd-print-flow h3,
-    .ebd-print-flow .keep-with-next {
-      break-after: avoid;
-      page-break-after: avoid;
-    }
-
-    .ebd-print-flow p,
-    .ebd-print-flow li {
-      orphans: 2;
-      widows: 2;
-    }
-
     @media print {
-      html,
-      body {
-        background: #ffffff !important;
+      html, body, .ebd-print-root {
+        margin: 0 !important;
+        padding: 0 !important;
+        min-height: 0 !important;
+        background: #fff !important;
       }
 
-      .ebd-print-controls {
+      .ebd-print-controls, .ebd-print-footer {
         display: none !important;
       }
 
-      .ebd-print-root {
-        background: #ffffff !important;
-        padding: 0 !important;
+      /* Leave the whole article in normal flow: no forced breaks or clipping. */
+      .ebd-print-sheet {
+        display: block;
+        width: auto;
+        max-width: none;
+        margin: 0;
+        padding: 0;
+        box-shadow: none;
+        overflow: visible;
       }
 
-      .ebd-print-page {
-        box-sizing: border-box !important;
-        width: 190mm !important;
-        max-width: 190mm !important;
-        height: 276mm !important;
-        min-height: 276mm !important;
-        max-height: 276mm !important;
-        margin: 0 auto !important;
-        margin-bottom: 0 !important;
-        border: none !important;
-        box-shadow: none !important;
-        overflow: hidden !important;
-        page-break-after: always;
-        break-after: page;
+      .ebd-print-brand-row {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
       }
 
-      .ebd-print-shell {
-        height: 100% !important;
+      .ebd-print-lesson-row {
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: end;
       }
 
-      .ebd-print-flow {
-        min-height: 0 !important;
-        overflow: hidden !important;
+      .ebd-print-header {
+        break-inside: avoid;
       }
 
-      .ebd-print-footer {
-        margin-top: auto !important;
-      }
-
-      .ebd-print-page:last-child {
-        page-break-after: auto;
-        break-after: auto;
+      .ebd-print-header, .ebd-print-flow h3, .ebd-print-subheading {
+        break-after: avoid;
       }
 
       .ebd-print-watermark {
-        opacity: 0.05 !important;
+        position: fixed;
       }
 
-      a {
-        color: inherit !important;
-        text-decoration: none !important;
+      .ebd-print-flow {
+        overflow-wrap: anywhere;
+      }
+
+      .ebd-print-flow > section {
+        margin-block-end: 2.6mm;
+      }
+
+      .ebd-print-flow > section:last-child {
+        margin-block-end: 0;
+      }
+
+      .ebd-print-flow > section:has(> div:empty) {
+        display: none;
+      }
+
+      .ebd-print-flow > section > div > :not(:last-child) {
+        margin-block-end: 2.5px;
+      }
+
+      .ebd-print-flow li:not(:last-child) {
+        margin-block-end: 0.5px;
+      }
+
+      .ebd-print-flow h3 {
+        font-size: 12.5pt;
+        line-height: 1.2;
+      }
+
+      .ebd-print-flow p, .ebd-print-flow li {
+        font-size: 10.25pt;
+        line-height: 1.245;
+        orphans: 2;
+        widows: 2;
+      }
+
+      .ebd-print-flow .ebd-print-subheading {
+        font-size: 8.5pt;
+      }
+
+      .ebd-print-flow a {
+        color: inherit;
+        text-decoration: none;
       }
     }
   `;
@@ -150,25 +178,15 @@ export function EbdPrintDocumentLayout({
   );
 }
 
-export function EbdPrintPage({
+export function EbdPrintSheet({
   modeLabel,
   classeInfo,
   trimestreLabel,
   licao,
-  pageNumber,
-  pageCount,
   children,
-}: EbdPrintPageProps) {
+}: EbdPrintSheetProps) {
   return (
-    <section
-      className="ebd-print-page relative mx-auto mb-8 bg-white px-5 py-5 text-[#333] shadow-[0_18px_48px_rgba(0,0,0,0.08)]"
-      style={{
-        maxWidth: "190mm",
-        height: "276mm",
-        minHeight: "276mm",
-        maxHeight: "276mm",
-      }}
-    >
+    <article className="ebd-print-sheet relative mx-auto max-w-[190mm] bg-white px-5 py-5 text-[#333] shadow-[0_18px_48px_rgba(0,0,0,0.08)]">
       <div className="ebd-print-watermark pointer-events-none absolute inset-0 flex items-center justify-center opacity-[0.05]">
         <Image
           src={EBD_PRINT_BRANDING.logoSrc}
@@ -180,9 +198,9 @@ export function EbdPrintPage({
         />
       </div>
 
-      <div className="ebd-print-shell relative z-[1] flex h-full flex-col">
-        <header className="shrink-0 border-b border-black/10 pb-2.5">
-          <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
+      <div className="relative z-[1]">
+        <header className="ebd-print-header border-b border-black/10 pb-2.5">
+          <div className="ebd-print-brand-row flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
             <div className="flex items-start gap-2.5">
               <Image
                 src={EBD_PRINT_BRANDING.logoSrc}
@@ -206,7 +224,7 @@ export function EbdPrintPage({
             </div>
           </div>
 
-          <div className="mt-2.5 grid gap-2 md:grid-cols-[1fr_auto] md:items-end">
+          <div className="ebd-print-lesson-row mt-2.5 grid gap-2 md:grid-cols-[1fr_auto] md:items-end">
             <div>
               <p className="text-[8.5px] font-bold uppercase tracking-[0.24em] text-[#ef5350]">
                 {classeInfo.label} · {trimestreLabel}
@@ -227,11 +245,11 @@ export function EbdPrintPage({
           </div>
         </header>
 
-        <main className="ebd-print-flow mt-3 min-h-0 flex-1 overflow-hidden">
+        <div className="ebd-print-flow mt-3">
           {children}
-        </main>
+        </div>
 
-        <footer className="ebd-print-footer mt-auto shrink-0 border-t border-black/10 pt-2 text-[8px] leading-relaxed text-[#666]">
+        <footer className="ebd-print-footer mt-5 border-t border-black/10 pt-2 text-[8px] leading-relaxed text-[#666]">
           <div className="flex items-end justify-between gap-4">
             <div>
               <p>{EBD_PRINT_BRANDING.officialName}</p>
@@ -243,13 +261,10 @@ export function EbdPrintPage({
               <p className="font-semibold uppercase tracking-[0.18em] text-text-accent">
                 Material da lição
               </p>
-              <p className="mt-1">
-                Página {pageNumber} de {pageCount}
-              </p>
             </div>
           </div>
         </footer>
       </div>
-    </section>
+    </article>
   );
 }
