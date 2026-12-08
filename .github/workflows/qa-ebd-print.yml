@@ -1,0 +1,47 @@
+name: Verificar quatro PDFs da EBD
+on:
+  push:
+    branches: [qa/ebd-pdf-a4]
+permissions:
+  contents: read
+jobs:
+  print:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Renderizar em A4 no Chrome
+        run: |
+          set -eu
+          npm run start -- --hostname 127.0.0.1 --port 3000 >/tmp/ebd-next.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          curl -fsS --retry 20 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/healthz
+          google-chrome --version
+          mkdir -p ebd-pdfs
+          for turma in adultos jovens; do
+            for modo in resumo completo; do
+              url="http://127.0.0.1:3000/ebd/$turma/2026-4t/licao-11/pdf-$modo"
+              html="/tmp/ebd-$turma-$modo.html"
+              curl -fsS "$url" > "$html"
+              grep -q 'ebd-print-sheet' "$html"
+              grep -q 'Fluxo\|ebd-print-flow' "$html"
+              pdf="$PWD/ebd-pdfs/EBD-Licao-11-$turma-$modo.pdf"
+              profile="$(mktemp -d)"
+              google-chrome --headless --no-sandbox --disable-dev-shm-usage --user-data-dir="$profile" --no-pdf-header-footer --virtual-time-budget=3000 --print-to-pdf="$pdf" "$url" 2>/tmp/ebd-chrome.log || { tail -50 /tmp/ebd-chrome.log; exit 1; }
+              test -s "$pdf"
+            done
+          done
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ebd-licao-11-pdfs-a4
+          path: ebd-pdfs/*.pdf
+          if-no-files-found: error
+          retention-days: 3
