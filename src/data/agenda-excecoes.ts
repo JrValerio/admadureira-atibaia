@@ -103,4 +103,11 @@ export const excecoesProgramacao: ExcecaoProgramacao[] = [
     motivo: "Neste domingo: Ensaio Geral da UMADAT às 13h",
     href: "/eventos/ensaio-geral-umadat-18-10-2026",
   },
+  {
+    slug: "escola-biblica-dominical",
+    data: "2026-12-13",
+    acao: "suspender",
+    motivo:
+      "Neste domingo, 13/12, às 9h, teremos Batismo e não haverá EBD presencial. Estude a lição 11, A bênção final de Moisés, em casa com sua família (Deuteronômio 33).",
+  },
 ];
