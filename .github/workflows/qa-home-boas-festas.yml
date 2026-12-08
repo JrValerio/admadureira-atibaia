@@ -20,11 +20,24 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run build
+      - name: Build isolado do feed para a prévia visual
+        run: |
+          cat >/tmp/boas-festas-sem-youtube.mjs <<'JS'
+          const original = globalThis.fetch;
+          globalThis.fetch = function(input, init) {
+            const url = input instanceof Request ? input.url : String(input);
+            const host = URL.parse(url)?.hostname ?? "";
+            if (host === "youtube.com" || host.endsWith(".youtube.com") || host === "www.googleapis.com") {
+              return Promise.resolve(new Response("Offline por fixture de QA", { status: 503 }));
+            }
+            return original(input, init);
+          };
+          JS
+          NODE_OPTIONS="--import=/tmp/boas-festas-sem-youtube.mjs" npm run build
       - name: Capturar Home em três larguras
         run: |
           set -eu
-          npm run start -- --hostname 127.0.0.1 --port 3000 >/tmp/boas-festas-next.log 2>&1 &
+          NODE_OPTIONS="--import=/tmp/boas-festas-sem-youtube.mjs" npm run start -- --hostname 127.0.0.1 --port 3000 >/tmp/boas-festas-next.log 2>&1 &
           app_pid=$!
           trap 'kill "$app_pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/healthz >/dev/null
@@ -37,21 +50,33 @@ jobs:
               inside = False
               hrefs = []
               embeds = []
+              h1_inside = False
+              headings = []
+              seen_h1 = 0
               def handle_starttag(self, tag, attrs):
                   attrs = dict(attrs)
                   if tag == "section" and attrs.get("data-testid") == "home-boas-festas":
                       self.inside = True
+                  if tag == "h1":
+                      self.seen_h1 += 1
+                      self.h1_inside = self.inside
                   if self.inside and tag == "a":
                       self.hrefs.append(attrs["href"])
                   if self.inside and tag in ("iframe", "video"):
                       self.embeds.append(tag)
+              def handle_data(self, value):
+                  if self.h1_inside:
+                      self.headings.append(value)
               def handle_endtag(self, tag):
+                  if tag == "h1":
+                      self.h1_inside = False
                   if tag == "section":
                       self.inside = False
           html = Path("/tmp/boas-festas.html").read_text()
           p = Parser()
           p.feed(html)
-          assert "Boas festas!" in html
+          assert p.seen_h1 == 1 and "".join(p.headings).strip() == "Boas festas!", (p.seen_h1, p.headings)
+          assert "Acompanhe a transmissão da igreja" not in html
           assert p.hrefs == ["/programacao", "/contato"], p.hrefs
           assert not p.embeds, p.embeds
           PY
