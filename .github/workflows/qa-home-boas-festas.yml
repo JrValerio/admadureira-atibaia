@@ -1,0 +1,110 @@
+name: Conferir prévia de boas festas
+on:
+  push:
+    branches: [qa/home-boas-festas-2026]
+permissions:
+  contents: read
+jobs:
+  visualizar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    env:
+      VERCEL_ENV: preview
+      VERCEL_GIT_COMMIT_REF: feat/home-boas-festas-2026
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Conferir Home em Chrome com três telas
+        run: |
+          set -eu
+          npm run start -- --hostname 127.0.0.1 --port 3000 >/tmp/boas-festas-next.log 2>&1 &
+          app_pid=$!
+          profile="$(mktemp -d)"
+          google-chrome --headless --no-sandbox --disable-dev-shm-usage --remote-debugging-port=9222 --user-data-dir="$profile" about:blank >/tmp/boas-festas-chrome.log 2>&1 &
+          chrome_pid=$!
+          trap 'kill "$app_pid" "$chrome_pid" 2>/dev/null || true' EXIT
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/healthz >/dev/null
+          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:9222/json/version >/dev/null
+          mkdir -p boas-festas
+          node --input-type=module <<'JS'
+          import assert from "node:assert/strict";
+          import { writeFile } from "node:fs/promises";
+
+          for (const [width,height,name] of [[1440,900,"Desktop"],[390,844,"Celular"],[320,780,"Compacta"]]) {
+            const target = await fetch("http://127.0.0.1:9222/json/new?about:blank",{method:"PUT"}).then(r=>r.json());
+            const ws = new WebSocket(target.webSocketDebuggerUrl);
+            await new Promise((resolve,reject)=>{ws.addEventListener("open",resolve,{once:true});ws.addEventListener("error",reject,{once:true});});
+            let lastId=0;
+            const pending=new Map();
+            const events=new Map();
+            ws.addEventListener("message",({data})=>{
+              const m=JSON.parse(data);
+              const p=pending.get(m.id);
+              if(p){pending.delete(m.id);m.error?p.reject(new Error(m.error.message)):p.resolve(m.result);}
+              const callback=events.get(m.method);
+              if(callback){events.delete(m.method);callback(m.params);}
+            });
+            const call=(method,params={})=>new Promise((resolve,reject)=>{
+              const id=++lastId;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));
+            });
+            await call("Page.enable");
+            await call("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<768});
+            const loaded=new Promise(resolve=>events.set("Page.loadEventFired",resolve));
+            const nav=await call("Page.navigate",{url:"http://127.0.0.1:3000/"});
+            assert.ok(!nav.errorText,nav.errorText);
+            await loaded;
+            const status = await call("Runtime.evaluate",{returnByValue:true,awaitPromise:true,expression:`(async()=>{
+              await document.fonts.ready;
+              const hero=document.querySelector('[data-testid="home-boas-festas"]');
+              const hrefs=[...hero?.querySelectorAll('a')??[]].map(a=>a.getAttribute('href'));
+              return {
+                heading: hero?.querySelector('h1,h2')?.textContent.trim(), hrefs,
+                video: Boolean(hero?.querySelector('video,iframe')),
+                width: document.documentElement.clientWidth,
+                fits: hero?.scrollWidth <= document.documentElement.clientWidth,
+                ctasFit: !!hero && [...hero.querySelectorAll('nav a')].every(a=> {
+                  const r=a.getBoundingClientRect();
+                  return r.left>=0&&r.right<=document.documentElement.clientWidth&&r.height>=44;
+                }),
+                logo: Boolean(hero?.querySelector('img')?.naturalWidth)
+              };
+            })()`});
+            const x=status.result.value;
+            assert.ok(x,JSON.stringify(status));
+            assert.equal(x.heading,"Boas festas!");
+            assert.deepEqual(x.hrefs,["/programacao","/contato"]);
+            assert.equal(x.video,false);
+            assert.equal(x.width,width);
+            assert.ok(x.fits&&x.ctasFit&&x.logo,JSON.stringify(x));
+            await call("Input.dispatchKeyEvent",{type:"rawKeyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
+            const foco = await call("Runtime.evaluate",{returnByValue:true,expression:`(()=>{
+              const a=document.querySelector('[data-testid="home-boas-festas"] nav a');
+              a.focus();
+              const rules=getComputedStyle(a);
+              const visible=a.matches(':focus-visible')&&rules.outlineStyle!=='none';
+              a.blur();
+              scrollTo(0,0);
+              return visible;
+            })()`});
+            assert.equal(foco.result.value,true,`foco visível em ${name}`);
+            const shot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
+            await writeFile(`boas-festas/Boas-Festas-${name}.png`,Buffer.from(shot.data,"base64"));
+            console.log(JSON.stringify({name,width,height,...x,foco:true}));
+            ws.close();
+          }
+          JS
+          curl -fsS http://127.0.0.1:3000/programacao >/dev/null
+          curl -fsS http://127.0.0.1:3000/contato >/dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: home-boas-festas-previa
+          path: boas-festas/*.png
+          if-no-files-found: error
+          retention-days: 7
