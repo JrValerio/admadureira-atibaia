@@ -122,6 +122,10 @@ export function EbdPrintDocumentLayout({
         margin-block-end: 2.6mm;
       }
 
+      .ebd-print-flow > section:last-child {
+        margin-block-end: 0;
+      }
+
       .ebd-print-flow > section:has(> div:empty) {
         display: none;
       }
@@ -141,7 +145,7 @@ export function EbdPrintDocumentLayout({
 
       .ebd-print-flow p, .ebd-print-flow li {
         font-size: 10.25pt;
-        line-height: 1.27;
+        line-height: 1.245;
         orphans: 2;
         widows: 2;
       }
