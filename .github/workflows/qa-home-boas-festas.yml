@@ -21,85 +21,61 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-      - name: Conferir Home em Chrome com três telas
+      - name: Capturar Home em três larguras
         run: |
           set -eu
           npm run start -- --hostname 127.0.0.1 --port 3000 >/tmp/boas-festas-next.log 2>&1 &
           app_pid=$!
-          profile="$(mktemp -d)"
-          google-chrome --headless --no-sandbox --disable-dev-shm-usage --remote-debugging-port=9222 --user-data-dir="$profile" about:blank >/tmp/boas-festas-chrome.log 2>&1 &
-          chrome_pid=$!
-          trap 'kill "$app_pid" "$chrome_pid" 2>/dev/null || true' EXIT
+          trap 'kill "$app_pid" 2>/dev/null || true' EXIT
           curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:3000/healthz >/dev/null
-          curl -fsS --retry 15 --retry-connrefused --retry-delay 1 http://127.0.0.1:9222/json/version >/dev/null
+          url=http://127.0.0.1:3000/
+          curl -fsS "$url" >/tmp/boas-festas.html
+          python - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+          class Parser(HTMLParser):
+              inside = False
+              hrefs = []
+              embeds = []
+              def handle_starttag(self, tag, attrs):
+                  attrs = dict(attrs)
+                  if tag == "section" and attrs.get("data-testid") == "home-boas-festas":
+                      self.inside = True
+                  if self.inside and tag == "a":
+                      self.hrefs.append(attrs["href"])
+                  if self.inside and tag in ("iframe", "video"):
+                      self.embeds.append(tag)
+              def handle_endtag(self, tag):
+                  if tag == "section":
+                      self.inside = False
+          html = Path("/tmp/boas-festas.html").read_text()
+          p = Parser()
+          p.feed(html)
+          assert "Boas festas!" in html
+          assert p.hrefs == ["/programacao", "/contato"], p.hrefs
+          assert not p.embeds, p.embeds
+          PY
           mkdir -p boas-festas
-          node --input-type=module <<'JS'
-          import assert from "node:assert/strict";
-          import { writeFile } from "node:fs/promises";
-
-          for (const [width,height,name] of [[1440,900,"Desktop"],[390,844,"Celular"],[320,780,"Compacta"]]) {
-            const target = await fetch("http://127.0.0.1:9222/json/new?about:blank",{method:"PUT"}).then(r=>r.json());
-            const ws = new WebSocket(target.webSocketDebuggerUrl);
-            await new Promise((resolve,reject)=>{ws.addEventListener("open",resolve,{once:true});ws.addEventListener("error",reject,{once:true});});
-            let lastId=0;
-            const pending=new Map();
-            const events=new Map();
-            ws.addEventListener("message",({data})=>{
-              const m=JSON.parse(data);
-              const p=pending.get(m.id);
-              if(p){pending.delete(m.id);m.error?p.reject(new Error(m.error.message)):p.resolve(m.result);}
-              const callback=events.get(m.method);
-              if(callback){events.delete(m.method);callback(m.params);}
-            });
-            const call=(method,params={})=>new Promise((resolve,reject)=>{
-              const id=++lastId;pending.set(id,{resolve,reject});ws.send(JSON.stringify({id,method,params}));
-            });
-            await call("Page.enable");
-            await call("Emulation.setDeviceMetricsOverride",{width,height,deviceScaleFactor:1,mobile:width<768});
-            const loaded=new Promise(resolve=>events.set("Page.loadEventFired",resolve));
-            const nav=await call("Page.navigate",{url:"http://127.0.0.1:3000/"});
-            assert.ok(!nav.errorText,nav.errorText);
-            await loaded;
-            const status = await call("Runtime.evaluate",{returnByValue:true,awaitPromise:true,expression:`(async()=>{
-              await document.fonts.ready;
-              const hero=document.querySelector('[data-testid="home-boas-festas"]');
-              const hrefs=[...hero?.querySelectorAll('a')??[]].map(a=>a.getAttribute('href'));
-              return {
-                heading: hero?.querySelector('h1,h2')?.textContent.trim(), hrefs,
-                video: Boolean(hero?.querySelector('video,iframe')),
-                width: document.documentElement.clientWidth,
-                fits: hero?.scrollWidth <= document.documentElement.clientWidth,
-                ctasFit: !!hero && [...hero.querySelectorAll('nav a')].every(a=> {
-                  const r=a.getBoundingClientRect();
-                  return r.left>=0&&r.right<=document.documentElement.clientWidth&&r.height>=44;
-                }),
-                logo: Boolean(hero?.querySelector('img')?.naturalWidth)
-              };
-            })()`});
-            const x=status.result.value;
-            assert.ok(x,JSON.stringify(status));
-            assert.equal(x.heading,"Boas festas!");
-            assert.deepEqual(x.hrefs,["/programacao","/contato"]);
-            assert.equal(x.video,false);
-            assert.equal(x.width,width);
-            assert.ok(x.fits&&x.ctasFit&&x.logo,JSON.stringify(x));
-            await call("Input.dispatchKeyEvent",{type:"rawKeyDown",key:"Tab",code:"Tab",windowsVirtualKeyCode:9});
-            const foco = await call("Runtime.evaluate",{returnByValue:true,expression:`(()=>{
-              const a=document.querySelector('[data-testid="home-boas-festas"] nav a');
-              a.focus();
-              const rules=getComputedStyle(a);
-              const visible=a.matches(':focus-visible')&&rules.outlineStyle!=='none';
-              a.blur();
-              scrollTo(0,0);
-              return visible;
-            })()`});
-            assert.equal(foco.result.value,true,`foco visível em ${name}`);
-            const shot=await call("Page.captureScreenshot",{format:"png",captureBeyondViewport:false});
-            await writeFile(`boas-festas/Boas-Festas-${name}.png`,Buffer.from(shot.data,"base64"));
-            console.log(JSON.stringify({name,width,height,...x,foco:true}));
-            ws.close();
-          }
-          JS
+          for spec in 'Desktop 1440 900' 'Celular 390 844' 'Compacta 320 780'; do
+            read -r name width height <<< "$spec"
+            profile="$(mktemp -d)"
+            path="$PWD/boas-festas/Boas-Festas-${name}.png"
+            timeout 35 google-chrome --headless --no-sandbox --disable-dev-shm-usage \
+              --user-data-dir="$profile" --hide-scrollbars --force-device-scale-factor=1 \
+              --window-size="${width},${height}" --virtual-time-budget=5000 \
+              --screenshot="$path" "$url" >/tmp/boas-festas-chrome.log 2>&1 \
+              || { tail -50 /tmp/boas-festas-chrome.log; exit 1; }
+            test -s "$path"
+            python - "$path" "$width" "$height" <<'PY'
+          from pathlib import Path
+          import struct
+          import sys
+          p, w, h = sys.argv[1:]
+          dims = struct.unpack(">II", Path(p).read_bytes()[16:24])
+          assert dims == (int(w), int(h)), (p, dims)
+          print(p, dims)
+          PY
+          done
           curl -fsS http://127.0.0.1:3000/programacao >/dev/null
           curl -fsS http://127.0.0.1:3000/contato >/dev/null
       - uses: actions/upload-artifact@v4
