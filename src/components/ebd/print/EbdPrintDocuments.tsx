@@ -402,6 +402,18 @@ function getSummarySections(
       title: "Ritmo da semana",
       content: (
         <PrintOrderedList
+          items={weeklyReadingItems.slice(0, 6).map((item) => ({
+            ...item,
+            conteudo: truncateText(item.conteudo, 170),
+          }))}
+        />
+      ),
+    },
+    {
+      key: "summary-topicos",
+      title: "Tópicos centrais",
+      content: (
+        <PrintOrderedList
           items={topicosToListaItems(licao).slice(0, 3).map((item) => ({
             ...item,
             conteudo: truncateText(item.conteudo, 280),
