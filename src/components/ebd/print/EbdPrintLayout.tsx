@@ -31,7 +31,7 @@ export function EbdPrintDocumentLayout({
   const printStyles = `
     @page {
       size: A4 portrait;
-      margin: 13mm 14mm 15mm;
+      margin: 12mm 12mm 14mm;
 
       @bottom-right {
         content: "Página " counter(page) " de " counter(pages);
@@ -130,8 +130,8 @@ export function EbdPrintDocumentLayout({
       }
 
       .ebd-print-flow p, .ebd-print-flow li {
-        font-size: 10.5pt;
-        line-height: 1.31;
+        font-size: 10.25pt;
+        line-height: 1.27;
         orphans: 2;
         widows: 2;
       }
