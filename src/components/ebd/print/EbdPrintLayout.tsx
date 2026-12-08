@@ -28,10 +28,24 @@ export function EbdPrintDocumentLayout({
   alternateLabel,
   children,
 }: EbdPrintDocumentLayoutProps) {
+  const printFooter = [
+    EBD_PRINT_BRANDING.officialName,
+    EBD_PRINT_BRANDING.addressLine,
+    EBD_PRINT_BRANDING.phone,
+  ]
+    .map((line) => JSON.stringify(line).slice(1, -1))
+    .join("\\A ");
   const printStyles = `
     @page {
       size: A4 portrait;
       margin: 12mm 12mm 14mm;
+
+      @bottom-left {
+        content: "${printFooter}";
+        white-space: pre;
+        color: #4b4b4b;
+        font: 7pt / 1.14 system-ui, sans-serif;
+      }
 
       @bottom-right {
         content: "Página " counter(page) " de " counter(pages);
@@ -62,7 +76,7 @@ export function EbdPrintDocumentLayout({
         background: #fff !important;
       }
 
-      .ebd-print-controls {
+      .ebd-print-controls, .ebd-print-footer {
         display: none !important;
       }
 
@@ -88,7 +102,7 @@ export function EbdPrintDocumentLayout({
         align-items: end;
       }
 
-      .ebd-print-header, .ebd-print-footer {
+      .ebd-print-header {
         break-inside: avoid;
       }
 
@@ -118,10 +132,6 @@ export function EbdPrintDocumentLayout({
 
       .ebd-print-flow li:not(:last-child) {
         margin-block-end: 0.5px;
-      }
-
-      .ebd-print-footer {
-        margin-block-start: 4mm;
       }
 
       .ebd-print-flow h3 {
