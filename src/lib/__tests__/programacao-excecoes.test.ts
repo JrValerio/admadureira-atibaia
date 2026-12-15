@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { ExcecaoProgramacao } from "@/data/agenda-excecoes";
 import type { ItemSemanal } from "@/data/agenda-types";
-import { getHojeNaIgreja, getNextCultoSemanal } from "../agenda-utils";
+import { getCultoBySlug, getHojeNaIgreja, getNextCultoSemanal } from "../agenda-utils";
 import {
   aplicarExcecoesDaSemana,
   aplicarExcecoesNaData,
@@ -155,6 +155,33 @@ describe("exceção de 20/10/2026: Culto de Ensino com a série de Tiago e o Pr.
 
     expect(aviso?.texto).toContain("Estudando o livro de Tiago");
     expect(aviso?.texto).toContain("Pr. Raimundo Martinez");
+  });
+});
+
+describe("suspensão do Ensaio das Irmãs em 16/12/2026", () => {
+  const slug = "ensaio-das-irmas";
+  const atividades = (dia: string) =>
+    getProgramacaoSemanalAtual(meioDia(dia)).map((item) => item.slug);
+
+  it("suspende apenas o ensaio das irmãs de 14 a 20/12", () => {
+    for (const dia of ["2026-12-14", "2026-12-16", "2026-12-20"]) {
+      const semana = atividades(dia);
+      expect(semana).not.toContain(slug);
+      expect(semana).toContain(ENSAIO);
+    }
+    expect(atividades("2026-12-09")).toContain(slug);
+    expect(atividades("2026-12-23")).toContain(slug);
+  });
+
+  it("avisa da suspensão e omite o ensaio de Hoje na Igreja", () => {
+    const quarta = meioDia("2026-12-16");
+    expect(getCultoBySlug(slug, quarta)?.cancelado).toBe(true);
+    expect(getCultoBySlug(slug, meioDia("2026-12-23"))?.cancelado).toBeFalsy();
+    expect(getAvisosProgramacaoSemanalAtual(quarta)).toContainEqual(
+      expect.objectContaining({ slug, data: "2026-12-16" })
+    );
+    expect(getHojeNaIgreja(quarta).atividades.map((item) => item.titulo))
+      .not.toContain("Ensaio das Irmãs");
   });
 });
 

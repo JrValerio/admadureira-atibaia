@@ -10,7 +10,7 @@ import {
   aplicarExcecoesNaData,
   DIAS_PROGRAMACAO as diasProgramacao,
 } from "@/lib/programacao-excecoes";
-import { getProgramacaoSemanalBase } from "@/lib/programacao-semanal";
+import { getProgramacaoSemanalAtual, getProgramacaoSemanalBase } from "@/lib/programacao-semanal";
 
 const mesesOrdenados = [
   "Janeiro",
@@ -576,8 +576,8 @@ export function getProximoEventoComData(referencia = new Date()): {
   };
 }
 
-export function getCultoBySlug(slug: string): ItemSemanal | undefined {
-  return programacaoSemanal.find((item) => item.slug === slug);
+export function getCultoBySlug(slug: string, referencia = new Date()): ItemSemanal | undefined {
+  return getProgramacaoSemanalAtual(referencia, true).find((item) => item.slug === slug);
 }
 
 export function getCultosSlugs(): string[] {

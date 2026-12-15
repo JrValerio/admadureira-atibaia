@@ -1,5 +1,5 @@
 import { jsonLd } from "@/lib/json-ld";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import {
@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: Props) {
   const { slug } = await params;
   const culto = getCultoBySlug(slug);
 
-  if (!culto) return {};
+  if (!culto || culto.cancelado) return {};
 
   const banner = culto.banner ? getBannerSemanal(culto.banner) : culto.banner;
 
@@ -134,6 +134,7 @@ export default async function CultoPage({ params }: Props) {
   const cultoBase = getCultoBySlug(slug);
 
   if (!cultoBase) return notFound();
+  if (cultoBase.cancelado) redirect(`/programacao#aviso-${slug}`);
 
   const culto = {
     ...cultoBase,
