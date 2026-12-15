@@ -112,7 +112,7 @@ function CardSemanal({
 
   if (slug) {
     return (
-      <Link href={`/programacao/${slug}`} id={anchorId} className={cardClassName}>
+      <Link href={cancelado ? `#aviso-${slug}` : `/programacao/${slug}`} id={anchorId} className={cardClassName}>
         {inner}
       </Link>
     );
@@ -175,7 +175,8 @@ export default function Programacao({
             {avisos.map((aviso) => (
               <li
                 key={`${aviso.slug}-${aviso.data}`}
-                className="rounded-2xl border border-[#ffa726]/40 bg-[#fff8ed] px-4 py-3 text-sm leading-relaxed text-[#212121] md:text-base"
+                id={`aviso-${aviso.slug}`}
+                className="scroll-mt-28 rounded-2xl border border-[#ffa726]/40 bg-[#fff8ed] px-4 py-3 text-sm leading-relaxed text-[#212121] md:text-base"
               >
                 <span className="font-bold">{aviso.titulo}:</span>{" "}
                 {aviso.href ? (

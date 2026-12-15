@@ -568,5 +568,18 @@ export const BANNERS_SEMANAIS_DISPONIVEIS: Record<string, readonly string[]> = {
     "oracao-matinal-domingo.png",
     "oracao-matinal.png",
     "santa-ceia.png"
+  ],
+  "2026-12-14": [
+    "circulo-de-oracao.png",
+    "consagracao-mulheres.png",
+    "culto-da-familia.png",
+    "culto-de-ensino.png",
+    "culto-de-libertacao.png",
+    "culto-de-quinta.png",
+    "ebd.png",
+    "ensaio-jovens.png",
+    "jejum-e-oração.png",
+    "oracao-matinal-domingo.png",
+    "oracao-matinal.png"
   ]
 };

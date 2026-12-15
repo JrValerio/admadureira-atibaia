@@ -110,4 +110,10 @@ export const excecoesProgramacao: ExcecaoProgramacao[] = [
     motivo:
       "Neste domingo, 13/12, às 9h, teremos Batismo e não haverá EBD presencial. Estude a lição 11, A bênção final de Moisés, em casa com sua família (Deuteronômio 33).",
   },
+  {
+    slug: "ensaio-das-irmas",
+    data: "2026-12-16",
+    acao: "suspender",
+    motivo: "Nesta quarta-feira, 16/12, não haverá ensaio das irmãs.",
+  },
 ];
