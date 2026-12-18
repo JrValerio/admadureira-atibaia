@@ -8,6 +8,7 @@ import BibleReferenceText from "@/components/biblia/BibleReferenceText";
 import EbdLessonAuxiliarySections from "@/components/ebd/EbdLessonAuxiliarySections";
 import EbdLessonOverviewBlocks from "@/components/ebd/EbdLessonOverviewBlocks";
 import EbdTeacherSubsidy from "@/components/ebd/EbdTeacherSubsidy";
+import EbdPreAula from "@/components/ebd/EbdPreAula";
 import {
   formatEbdDate,
   getEstadoProgressaoLicao,
@@ -409,6 +410,12 @@ export default async function EbdLessonPage({ params }: PageProps) {
                           ) : null}
                         </div>
                       </div>
+
+                    <EbdPreAula
+                      classe={classe}
+                      edicao={trimestre.slug}
+                      numero={lessonContext.licao.numero}
+                    />
 
                     {lessonStructure ? (
                       <EbdLessonOverviewBlocks
