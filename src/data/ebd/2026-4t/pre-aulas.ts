@@ -17,6 +17,7 @@ const videos: Record<ClasseComPreAula, Partial<Record<number, string>>> = {
     10: "qh-adTGbjZY",
     11: "58lMobbFPW0",
     12: "NqMLLTZzHSo",
+    13: "cCbu4XyNiNU",
   },
   jovens: {
     1: "fzlMFahCEDk",
@@ -31,6 +32,7 @@ const videos: Record<ClasseComPreAula, Partial<Record<number, string>>> = {
     10: "9GL7NMmAmIM",
     11: "Lj0XP16mLBc",
     12: "Q7eeHg5l3NQ",
+    13: "pheUAbHA0mc",
   },
 };
 
