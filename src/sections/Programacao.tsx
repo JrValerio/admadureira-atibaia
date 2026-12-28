@@ -20,6 +20,7 @@ type CardSemanalProps = {
   banner?: string;
   slug?: string;
   cancelado?: boolean;
+  ocorrenciaData?: string;
 };
 
 const ordemProgramacaoDetalhada: Record<string, number> = {
@@ -58,6 +59,7 @@ function CardSemanal({
   banner,
   slug,
   cancelado,
+  ocorrenciaData,
 }: CardSemanalProps) {
   const anchorId = getProgramacaoAnchorId({ dia, titulo });
   const resolvedBanner = banner ? getBannerSemanal(banner) : banner;
@@ -94,7 +96,7 @@ function CardSemanal({
 
       <div className="px-5 py-4">
         <p className="ui-card-eyebrow mb-2">
-          {dia}
+          {dia}{ocorrenciaData ? ` · ${ocorrenciaData.slice(8)}/${ocorrenciaData.slice(5,7)}` : null}
         </p>
         <h4 className="font-acme text-xl md:text-2xl text-[#212121] tracking-wide leading-tight mb-2">
           {titulo}

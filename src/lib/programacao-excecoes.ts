@@ -2,6 +2,7 @@ import {
   excecoesProgramacao,
   type ExcecaoProgramacao,
 } from "@/data/agenda-excecoes";
+import { aplicarSemanaVirada, isSemanaViradaLocal } from "@/data/semana-virada-2027";
 import type { ItemSemanal } from "@/data/agenda-types";
 import { getWeekStartMonday } from "@/lib/programacao-recorrencia";
 
@@ -71,6 +72,7 @@ export function aplicarExcecoesNaData(
   data: Date,
   excecoes: readonly ExcecaoProgramacao[] = excecoesProgramacao
 ): ItemSemanal | null {
+  if (isSemanaViradaLocal(data)) return aplicarSemanaVirada(item, data, true);
   if (!item.slug) {
     return item;
   }
@@ -95,6 +97,12 @@ export function aplicarExcecoesDaSemana(
   /** Mantém o item suspenso na lista, marcado como `cancelado`. */
   manterSuspensos = false
 ): ItemSemanal[] {
+  if (isSemanaViradaLocal(referencia)) {
+    return itens.flatMap(item => {
+      const confirmado = aplicarSemanaVirada(item, referencia, false);
+      return confirmado ? [confirmado] : [];
+    });
+  }
   const daSemana = getExcecoesDaSemana(referencia, excecoes);
 
   if (daSemana.length === 0) {
@@ -121,6 +129,10 @@ export function getAvisosProgramacaoDaSemana(
   referencia: Date,
   excecoes: readonly ExcecaoProgramacao[] = excecoesProgramacao
 ): AvisoProgramacao[] {
+  if (isSemanaViradaLocal(referencia)) return [{
+    slug: "agenda-semana-virada", data: "2026-12-28", titulo: "Programação especial de fim de ano",
+    texto: "De 28/12 a 03/01, haverá somente os quatro encontros desta agenda. Quinta-feira, 31/12: Culto da Virada às 22h, em substituição ao Culto da Vitória.",
+  }];
   return getExcecoesDaSemana(referencia, excecoes).flatMap((excecao) => {
     const item = itens.find((candidato) => candidato.slug === excecao.slug);
 

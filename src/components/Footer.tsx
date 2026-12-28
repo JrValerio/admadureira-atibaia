@@ -258,8 +258,9 @@ export default function Footer() {
 
         <div className="hidden xl:block xl:text-left">
           <FooterSectionTitle className="mb-4">
-            Horários de Culto
+            Horários habituais
           </FooterSectionTitle>
+          <Link href="/programacao" className="mb-3 block text-sm underline text-white/80 hover:text-white">Confira a programação desta semana</Link>
           <ul className="space-y-4 text-sm leading-relaxed">
             {SEDE_HORARIOS_RESUMIDOS.map((horario) => (
               <li key={horario}>

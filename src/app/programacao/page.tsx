@@ -1,3 +1,6 @@
+import Image from "next/image";
+import { AGENDA_VIRADA_POSTER, isSemanaViradaLocal } from "@/data/semana-virada-2027";
+import { getSaoPauloDate } from "@/lib/date-utils";
 import { jsonLd } from "@/lib/json-ld";
 import Link from "next/link";
 import HeroPage from "@/components/HeroPage";
@@ -22,6 +25,7 @@ export const metadata = buildPageMetadata({
 export default function ProgramacaoPage() {
   const canonicalUrl = resolveSiteUrl("/programacao");
   const avisos = getAvisosDaSemana();
+  const semanaVirada = isSemanaViradaLocal(getSaoPauloDate());
   const breadcrumbSchema = {
     "@context": "https://schema.org",
     "@type": "BreadcrumbList",
@@ -79,7 +83,9 @@ export default function ProgramacaoPage() {
           image={igrejaHeroMedia.programacao}
           imageAlt="Culto da AD Madureira Atibaia"
           aside={
-            avisos ? (
+            semanaVirada ? (
+              <Image src={AGENDA_VIRADA_POSTER} alt="Agenda semanal de 28 de dezembro de 2026 a 3 de janeiro de 2027" width={1080} height={1350} unoptimized className="mx-auto max-h-[30rem] w-auto object-contain rounded-2xl" />
+            ) : avisos ? (
               <figure className="overflow-hidden rounded-2xl border border-white/15 bg-black shadow-[0_18px_40px_rgba(0,0,0,0.45)]">
                 <video
                   controls
