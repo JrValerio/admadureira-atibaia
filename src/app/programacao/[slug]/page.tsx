@@ -1,3 +1,5 @@
+import { EBD_ABERTURA_POSTER, isSemanaViradaLocal } from "@/data/semana-virada-2027";
+import { getSaoPauloDate } from "@/lib/date-utils";
 import { jsonLd } from "@/lib/json-ld";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
@@ -133,8 +135,9 @@ export default async function CultoPage({ params }: Props) {
   const { slug } = await params;
   const cultoBase = getCultoBySlug(slug);
 
+  if (!cultoBase && slug === "culto-da-virada-2027") redirect("/programacao");
   if (!cultoBase) return notFound();
-  if (cultoBase.cancelado) redirect(`/programacao#aviso-${slug}`);
+  if (cultoBase.cancelado) redirect(isSemanaViradaLocal(getSaoPauloDate()) ? "/programacao#aviso-agenda-semana-virada" : `/programacao#aviso-${slug}`);
 
   const culto = {
     ...cultoBase,
@@ -147,9 +150,8 @@ export default async function CultoPage({ params }: Props) {
     culto.recursos
   );
   const hasActiveBanner = Boolean(culto.banner);
-  const mobileHeroSummary = culto.horario
-    ? `${culto.dia} · ${culto.horario}`
-    : culto.dia;
+  const diaCulto = culto.ocorrenciaData ? `${culto.dia} · ${culto.ocorrenciaData.slice(8)}/${culto.ocorrenciaData.slice(5,7)}` : culto.dia;
+  const mobileHeroSummary = culto.horario ? `${diaCulto} · ${culto.horario}` : diaCulto;
 
   const canonicalUrl = resolveSiteUrl(`/programacao/${slug}`);
   const breadcrumbSchema = {
@@ -166,11 +168,7 @@ export default async function CultoPage({ params }: Props) {
     "@type": "Event",
     name: culto.titulo,
     description: culto.descricao,
-    eventSchedule: {
-      "@type": "Schedule",
-      byDay: culto.dia,
-      ...(culto.horario ? { startTime: culto.horario } : {}),
-    },
+    ...(culto.ocorrenciaData && culto.horario ? {startDate: `${culto.ocorrenciaData}T${culto.horario.replace("h",":")}:00-03:00`} : {eventSchedule: {"@type": "Schedule", byDay: culto.dia, ...(culto.horario ? { startTime: culto.horario } : {})}}),
     location: culto.local
       ? { "@type": "Place", name: culto.local }
       : { "@type": "Place", name: SEDE_PLACE_NAME, address: SEDE_POSTAL_ADDRESS },
@@ -227,7 +225,7 @@ export default async function CultoPage({ params }: Props) {
 
             <div className={hasActiveBanner ? "hidden md:block" : "block"}>
               <p className="mb-3 text-xs font-bold tracking-widest uppercase text-text-accent-on-dark">
-                {culto.dia}
+                {diaCulto}
                 {culto.horario ? ` · ${culto.horario}` : ""}
               </p>
               <h1 className="font-acme text-2xl leading-tight tracking-wide text-white md:text-4xl lg:text-5xl">
@@ -264,6 +262,11 @@ export default async function CultoPage({ params }: Props) {
               </div>
             )}
 
+            {culto.ocorrenciaData === "2027-01-03" && culto.slug === "escola-biblica-dominical" && (
+              <figure className="order-3 rounded-3xl bg-white p-5">
+                <Image src={EBD_ABERTURA_POSTER} alt="Abertura do primeiro trimestre de 2027 da Escola Bíblica Dominical" width={1080} height={1350} unoptimized className="mx-auto max-h-[32rem] w-auto object-contain rounded-2xl" />
+              </figure>
+            )}
             {/* Campanha atual */}
             {culto.campanha && <CampanhaBlock campanha={culto.campanha} />}
 
@@ -344,7 +347,7 @@ export default async function CultoPage({ params }: Props) {
                   <p className="text-[#888] text-xs font-bold tracking-widest uppercase mb-1">
                     Dia
                   </p>
-                  <p className="text-[#212121] font-semibold">{culto.dia}</p>
+                  <p className="text-[#212121] font-semibold">{diaCulto}</p>
                 </div>
                 {culto.horario && (
                   <div>

@@ -581,5 +581,17 @@ export const BANNERS_SEMANAIS_DISPONIVEIS: Record<string, readonly string[]> = {
     "jejum-e-oração.png",
     "oracao-matinal-domingo.png",
     "oracao-matinal.png"
+  ],
+  "2026-12-28": [
+    "virada-2027-agenda-feed.webp",
+    "virada-2027-ebd-abertura-feed.webp",
+    "virada-2027-ebd-feed.webp",
+    "virada-2027-ebd-hero.webp",
+    "virada-2027-ensino-feed.webp",
+    "virada-2027-ensino-hero.webp",
+    "virada-2027-familia-feed.webp",
+    "virada-2027-familia-hero.webp",
+    "virada-2027-virada-feed.webp",
+    "virada-2027-virada-hero.webp"
   ]
 };

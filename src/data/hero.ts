@@ -1,3 +1,5 @@
+import { SEMANA_VIRADA, isSemanaViradaLocal } from "@/data/semana-virada-2027";
+import { getSaoPauloDate } from "@/lib/date-utils";
 import type { EventoTipo } from "@/data/agenda-visuais";
 import { CHA_DE_MULHERES_17_10_2026 as chaDeMulheres } from "@/data/cha-de-mulheres-17-10-2026";
 import { CONFADAT_2026 as confadat } from "@/data/confadat-2026";
@@ -169,6 +171,17 @@ function getEventoHref(
 // Banners da home ficam em /public/banners para não misturar
 // com as artes dos cards da programação.
 export function getHeroEventos(): HeroEvento[] {
+  if (isSemanaViradaLocal(getSaoPauloDate())) {
+    return [...SEMANA_VIRADA].sort((a,b) => Number(b.baseSlug === "quinta-da-vitoria") - Number(a.baseSlug === "quinta-da-vitoria")).map(c => ({
+      titulo: c.titulo,
+      subtitulo: `${c.dia}, ${c.data.slice(8)}/${c.data.slice(5,7)}, às ${c.horario}. Igreja Sede.`,
+      alt: `${c.titulo} — ${c.data.slice(8)}/${c.data.slice(5,7)}, às ${c.horario}`,
+      imagem: c.hero,
+      imageClassName: "object-contain object-center",
+      href: `/programacao/${c.publicSlug}`,
+      ariaLabel: `Abrir detalhes: ${c.titulo}`,
+    }));
+  }
   const hrefSantaCeia = getEventoHref(["santa-ceia"], "/programacao");
   const hrefCongressoCirculoOracao = getEventoHref(
     ["congresso-circulo-de-oracao"],
@@ -271,6 +284,7 @@ export function getHeroEventos(): HeroEvento[] {
       subtitulo: `Todo domingo às ${SEDE_PROGRAMACAO_HORARIOS.ebdDomingo}. 4º trimestre: O Deus da Aliança (Adultos) e Regozijai-vos no Senhor (Jovens).`,
       alt: "Banner da Escola Bíblica Dominical da AD Madureira Atibaia",
       imagem: "/banners/banner-ebd-4t.png",
+      archivedAfter: "2026-12-27",
       href: "/ebd",
       ariaLabel: "Abrir página da Escola Bíblica Dominical",
       priority: "high",

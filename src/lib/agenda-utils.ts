@@ -4,6 +4,7 @@ import {
   type Evento,
   type ItemSemanal,
 } from "@/data/agenda";
+import { isSemanaViradaLocal } from "@/data/semana-virada-2027";
 import { getSaoPauloDate } from "@/lib/date-utils";
 import { getProgramacaoHref } from "@/lib/programacao-anchor";
 import {
@@ -577,9 +578,14 @@ export function getProximoEventoComData(referencia = new Date()): {
 }
 
 export function getCultoBySlug(slug: string, referencia = new Date()): ItemSemanal | undefined {
-  return getProgramacaoSemanalAtual(referencia, true).find((item) => item.slug === slug);
+  const atual = getProgramacaoSemanalAtual(referencia, true).find((item) => item.slug === slug);
+  if (!atual && isSemanaViradaLocal(getSaoPauloDate(referencia))) {
+    const base = programacaoSemanal.find(item => item.slug === slug);
+    return base ? { ...base, cancelado: true } : undefined;
+  }
+  return atual;
 }
 
 export function getCultosSlugs(): string[] {
-  return programacaoSemanal.flatMap((item) => (item.slug ? [item.slug] : []));
+  return [...programacaoSemanal.flatMap((item) => (item.slug ? [item.slug] : [])), "culto-da-virada-2027"];
 }

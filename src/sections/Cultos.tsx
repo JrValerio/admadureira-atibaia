@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isSemanaViradaLocal } from "@/data/semana-virada-2027";
 import { programacaoSemanal, type ItemSemanal } from "@/data/agenda";
 import { Card, Section, SectionTitle } from "@/components/ui";
 import { getSaoPauloDate } from "@/lib/date-utils";
@@ -61,9 +62,9 @@ const eventosEspeciais = [
 
 export default function Cultos() {
   // Exceções por data (atividade suspensa ou alterada) valem para a semana em curso.
-  const cultos = agruparCultosPorDia(
-    aplicarExcecoesDaSemana(programacaoSemanal, getSaoPauloDate())
-  );
+  const referencia = getSaoPauloDate();
+  const semanaVirada = isSemanaViradaLocal(referencia);
+  const cultos = agruparCultosPorDia(aplicarExcecoesDaSemana(programacaoSemanal, referencia));
 
   return (
     <Section id="cultos" bg="cream" density="dense">
@@ -74,7 +75,7 @@ export default function Cultos() {
         density="dense"
         descriptionWidth="narrow"
         divider
-        description="Programação semanal completa dos cultos e encontros realizados na sede da igreja. Consulte os dias e horários e participe conosco dos momentos de oração, ensino e adoração."
+        description={semanaVirada ? "Programação especial de 28 de dezembro a 3 de janeiro. Nesta semana, teremos apenas os quatro cultos abaixo." : "Programação semanal completa dos cultos e encontros realizados na sede da igreja. Consulte os dias e horários e participe conosco dos momentos de oração, ensino e adoração."}
       />
 
       <div className="mb-7 grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:mb-8 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3 xl:grid-cols-4 xl:gap-5">
@@ -121,7 +122,7 @@ export default function Cultos() {
         ))}
       </div>
 
-      <div className="mb-7 sm:mb-8">
+      {!semanaVirada && <div className="mb-7 sm:mb-8">
         <p className="ui-section-eyebrow ui-section-eyebrow--gold mb-4 text-center">
           Eventos Mensais
         </p>
@@ -135,7 +136,7 @@ export default function Cultos() {
             </div>
           ))}
         </div>
-      </div>
+      </div>}
 
       <div className="text-center">
         <Link href="/programacao" className="ui-btn-primary">

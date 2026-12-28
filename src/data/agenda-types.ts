@@ -76,4 +76,6 @@ export interface ItemSemanal {
   local?: string;
   /** Ocorrência da semana suspensa por exceção; o card mostra a faixa. */
   cancelado?: boolean;
+  /** Data civil de uma ocorrência única, em vez de uma recorrência. */
+  ocorrenciaData?: string;
 }
