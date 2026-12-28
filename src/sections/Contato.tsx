@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { validateForm, type FieldRule } from "@/lib/form-validation";
 import { Card, Section, SectionTitle } from "@/components/ui";
 import {
@@ -195,7 +196,8 @@ export default function Contato({ showHeader = true }: ContatoProps) {
               </svg>
             </div>
             <div>
-              <h4 className="mb-1 font-semibold text-[#212121]">Horários</h4>
+              <h4 className="mb-1 font-semibold text-[#212121]">Horários habituais</h4>
+              <Link href="/programacao" className="mb-2 block text-sm font-semibold underline text-text-accent">Confira a programação desta semana</Link>
               <ul className="space-y-1 text-sm text-[#424242]">
                 {SEDE_HORARIOS_CONTATO.map((horario) => (
                   <li key={horario}>{horario}</li>

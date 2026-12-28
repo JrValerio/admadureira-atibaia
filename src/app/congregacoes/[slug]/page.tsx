@@ -380,6 +380,9 @@ export default async function CongregacaoPage({ params }: PageProps) {
                     Veja a rotina local registrada para acompanhar a vida da
                     congregação com mais clareza antes da visita.
                   </p>
+                  {congregacao.slug === "atibaia-sede" && (
+                    <p className="mb-5 text-sm text-[#555]">Os horários abaixo são habituais. Consulte a <Link href="/programacao" className="font-semibold underline text-text-accent">programação desta semana</Link> para alterações e feriados.</p>
+                  )}
 
                   <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {horarios.map((item) => (
