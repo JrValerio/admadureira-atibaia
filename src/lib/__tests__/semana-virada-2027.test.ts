@@ -42,10 +42,12 @@ describe("agenda especial 28/12/2026 a 03/01/2027", () => {
       expect(getHeroEventos().map(s=>s.titulo)).not.toContain("Culto da Virada 2027");
     } finally { vi.useRealTimers(); }
   });
-  it("usa quatro registros e links de transmissão únicos", () => {
+  it("mantém EBD presencial e apenas três links de transmissão únicos", () => {
     const itens = getProgramacaoSemanalAtual(meioDia("2026-12-28"));
     const links=itens.map(i=>i.recursos?.find(r=>r.label==="Assista à transmissão no YouTube")?.href);
-    expect(links.every(l=>l?.startsWith("https://www.youtube.com/live/"))).toBe(true);
-    expect(new Set(links).size).toBe(4);
+    expect(links[2]).toBeUndefined();
+    const transmissao = links.filter(Boolean);
+    expect(transmissao.every(l=>l?.startsWith("https://www.youtube.com/live/"))).toBe(true);
+    expect(new Set(transmissao).size).toBe(3);
   });
 });
